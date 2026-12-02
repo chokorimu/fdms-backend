@@ -24,6 +24,8 @@ public final class Dto {
 
     public record UpdateFlightRequest(Airline airline, String route, String departure, Integer capacity) {}
 
+    public record PurchaseRequest(String flightCode) {}
+
     public record RescheduleRequest(String flightCode, boolean acceptSurcharge) {}
 
     public record CompensationRequest(CompensationType type) {}

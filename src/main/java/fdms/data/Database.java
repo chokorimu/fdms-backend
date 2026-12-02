@@ -21,6 +21,7 @@ public final class Database {
     private static final Map<String, User> USERS = new LinkedHashMap<>();
     private static final Map<String, Flight> FLIGHTS = new LinkedHashMap<>();
     private static final List<Ticket> TICKETS = new ArrayList<>();
+    private static int ticketSequence = 0;
 
     private Database() {
     }
@@ -48,6 +49,7 @@ public final class Database {
 
         TICKETS.add(new Ticket("T001", budi, ga101, ga101.getAirline().getFare()));
         TICKETS.add(new Ticket("T002", siti, ga101, ga101.getAirline().getFare()));
+        ticketSequence = 2;
     }
 
     public static synchronized Optional<User> findUser(String username) {
@@ -56,6 +58,14 @@ public final class Database {
 
     public static synchronized Optional<Flight> findFlight(String code) {
         return Optional.ofNullable(FLIGHTS.get(code.toUpperCase()));
+    }
+
+    public static synchronized String nextTicketId() {
+        return String.format("T%03d", ++ticketSequence);
+    }
+
+    public static synchronized void addTicket(Ticket ticket) {
+        TICKETS.add(ticket);
     }
 
     public static synchronized void addFlight(Flight flight) {

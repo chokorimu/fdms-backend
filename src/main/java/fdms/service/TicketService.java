@@ -4,6 +4,7 @@ import fdms.data.Database;
 import fdms.dto.Dto.AlternativeDto;
 import fdms.dto.Dto.CompensationOptionDto;
 import fdms.dto.Dto.CompensationRequest;
+import fdms.dto.Dto.PurchaseRequest;
 import fdms.dto.Dto.RecommendationDto;
 import fdms.dto.Dto.RescheduleRequest;
 import fdms.dto.Dto.RescheduleResultDto;
@@ -12,6 +13,7 @@ import fdms.dto.Dto.TicketOptionsDto;
 import fdms.exception.ApiException;
 import fdms.model.CompensationType;
 import fdms.model.Flight;
+import fdms.model.Passenger;
 import fdms.model.Ticket;
 import fdms.model.User;
 import fdms.util.Money;
@@ -77,6 +79,24 @@ public class TicketService {
                 TicketDto.from(ticket),
                 difference,
                 rescheduleMessage(ticket, target, difference));
+    }
+
+    public synchronized TicketDto purchase(User user, PurchaseRequest req) {
+        if (!(user instanceof Passenger passenger)) {
+            throw ApiException.forbidden("Hanya penumpang yang dapat membeli tiket");
+        }
+        if (req == null || req.flightCode() == null) {
+            throw ApiException.badRequest("flightCode wajib diisi");
+        }
+        Flight flight = Database.findFlight(req.flightCode())
+                .orElseThrow(() -> ApiException.notFound("Penerbangan tidak ditemukan"));
+        if (flight.isDisrupted()) {
+            throw ApiException.badRequest("Penerbangan ini tidak tersedia untuk dipesan");
+        }
+        flight.reserveSeat();
+        Ticket ticket = new Ticket(Database.nextTicketId(), passenger, flight, flight.getAirline().getFare());
+        Database.addTicket(ticket);
+        return TicketDto.from(ticket);
     }
 
     public synchronized TicketDto escalate(User user, String ticketId) {

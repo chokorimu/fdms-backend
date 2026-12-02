@@ -18,6 +18,7 @@ public class Passenger extends User {
     public Set<Permission> getPermissions() {
         return EnumSet.of(
                 Permission.VIEW_FLIGHTS,
-                Permission.MANAGE_OWN_TICKETS);
+                Permission.MANAGE_OWN_TICKETS,
+                Permission.BUY_TICKETS);
     }
 }

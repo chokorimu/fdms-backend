@@ -1,6 +1,7 @@
 package fdms.controller;
 
 import fdms.dto.Dto.CompensationRequest;
+import fdms.dto.Dto.PurchaseRequest;
 import fdms.dto.Dto.RescheduleRequest;
 import fdms.dto.Dto.RescheduleResultDto;
 import fdms.dto.Dto.TicketDto;
@@ -29,6 +30,13 @@ public class TicketController {
     public TicketController(AuthService auth, TicketService tickets) {
         this.auth = auth;
         this.tickets = tickets;
+    }
+
+    @PostMapping
+    public TicketDto purchase(@RequestBody PurchaseRequest req,
+                              @RequestHeader(value = "Authorization", required = false) String authorization) {
+        User user = auth.requirePermission(authorization, Permission.BUY_TICKETS);
+        return tickets.purchase(user, req);
     }
 
     @GetMapping("/my")
