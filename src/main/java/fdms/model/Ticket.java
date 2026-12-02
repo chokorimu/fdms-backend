@@ -29,7 +29,7 @@ public class Ticket {
         return flight;
     }
 
-    /** Tarif yang sudah dibayar penumpang, termasuk tambahan biaya reschedule. */
+    /** Tarif yang berlaku untuk tiket ini saat ini. */
     public long getPrice() {
         return price;
     }
@@ -46,13 +46,13 @@ public class Ticket {
         return escalated;
     }
 
-    /** Tambahan biaya jika tiket dipindah ke penerbangan tersebut. Nol jika tarifnya sama atau lebih murah. */
-    public long surchargeFor(Flight target) {
-        return Math.max(0, target.getAirline().getFare() - price);
+    /** Selisih tarif jika tiket dipindah ke target: positif = perlu bayar, negatif = refund. */
+    public long priceDifferenceFor(Flight target) {
+        return target.getAirline().getFare() - price;
     }
 
-    /** Pindahkan tiket ke penerbangan lain pada rute yang sama. */
-    public void reschedule(Flight target, boolean acceptSurcharge) {
+    /** Pindahkan tiket. Mengembalikan selisih tarif (positif = bayar, negatif = refund). */
+    public long reschedule(Flight target, boolean acceptSurcharge) {
         ensureOpen();
         if (target == flight) {
             throw new IllegalArgumentException("Penerbangan tujuan sama dengan penerbangan saat ini");
@@ -64,17 +64,18 @@ public class Ticket {
             throw new IllegalArgumentException("Rute penerbangan tujuan berbeda");
         }
 
-        long surcharge = surchargeFor(target);
-        if (surcharge > 0 && !acceptSurcharge) {
+        long difference = priceDifferenceFor(target);
+        if (difference > 0 && !acceptSurcharge) {
             throw new IllegalStateException(
-                    "Penerbangan ini memerlukan tambahan biaya dan harus dikonfirmasi");
+                    "Penerbangan ini memerlukan tambahan biaya " + difference + " dan harus dikonfirmasi");
         }
 
         target.reserveSeat();   // gagal lebih dulu jika kursi penuh, kursi lama belum dilepas
         flight.releaseSeat();
         flight = target;
-        price += surcharge;
+        price = target.getAirline().getFare();
         handling = Handling.RESCHEDULED;
+        return difference;
     }
 
     public void chooseCompensation(CompensationType type) {

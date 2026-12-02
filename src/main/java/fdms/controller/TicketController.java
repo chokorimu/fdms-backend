@@ -2,6 +2,7 @@ package fdms.controller;
 
 import fdms.dto.Dto.CompensationRequest;
 import fdms.dto.Dto.RescheduleRequest;
+import fdms.dto.Dto.RescheduleResultDto;
 import fdms.dto.Dto.TicketDto;
 import fdms.dto.Dto.TicketOptionsDto;
 import fdms.model.Permission;
@@ -44,7 +45,7 @@ public class TicketController {
     }
 
     @PostMapping("/{id}/reschedule")
-    public TicketDto reschedule(@PathVariable String id,
+    public RescheduleResultDto reschedule(@PathVariable String id,
                                 @RequestBody RescheduleRequest req,
                                 @RequestHeader(value = "Authorization", required = false) String authorization) {
         User user = auth.requirePermission(authorization, Permission.MANAGE_OWN_TICKETS);

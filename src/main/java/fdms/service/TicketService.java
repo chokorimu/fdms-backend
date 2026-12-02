@@ -6,6 +6,7 @@ import fdms.dto.Dto.CompensationOptionDto;
 import fdms.dto.Dto.CompensationRequest;
 import fdms.dto.Dto.RecommendationDto;
 import fdms.dto.Dto.RescheduleRequest;
+import fdms.dto.Dto.RescheduleResultDto;
 import fdms.dto.Dto.TicketDto;
 import fdms.dto.Dto.TicketOptionsDto;
 import fdms.exception.ApiException;
@@ -13,6 +14,7 @@ import fdms.model.CompensationType;
 import fdms.model.Flight;
 import fdms.model.Ticket;
 import fdms.model.User;
+import fdms.util.Money;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
@@ -62,7 +64,7 @@ public class TicketService {
                 alternatives);
     }
 
-    public synchronized TicketDto reschedule(User user, String ticketId, RescheduleRequest req) {
+    public synchronized RescheduleResultDto reschedule(User user, String ticketId, RescheduleRequest req) {
         Ticket ticket = ownedTicket(user, ticketId);
         if (req == null || req.flightCode() == null) {
             throw ApiException.badRequest("flightCode wajib diisi");
@@ -70,8 +72,11 @@ public class TicketService {
         Flight target = Database.findFlight(req.flightCode())
                 .orElseThrow(() -> ApiException.notFound("Penerbangan tujuan tidak ditemukan"));
 
-        ticket.reschedule(target, req.acceptSurcharge());
-        return TicketDto.from(ticket);
+        long difference = ticket.reschedule(target, req.acceptSurcharge());
+        return new RescheduleResultDto(
+                TicketDto.from(ticket),
+                difference,
+                rescheduleMessage(ticket, target, difference));
     }
 
     public synchronized TicketDto escalate(User user, String ticketId) {
@@ -93,6 +98,18 @@ public class TicketService {
         Ticket ticket = ownedTicket(user, ticketId);
         ticket.chooseNoAction();
         return TicketDto.from(ticket);
+    }
+
+    private static String rescheduleMessage(Ticket ticket, Flight target, long difference) {
+        String base = "Tiket " + ticket.getId() + " dijadwal ulang ke " + target.getCode()
+                + " (" + target.getAirline().getLabel() + ", berangkat " + target.getDeparture() + ").";
+        if (difference > 0) {
+            return base + " Mohon bayar sisa biaya " + Money.rupiah(difference) + " untuk menyelesaikan perubahan.";
+        }
+        if (difference < 0) {
+            return base + " Selisih tarif " + Money.rupiah(-difference) + " akan dikembalikan sebagai refund.";
+        }
+        return base + " Tidak ada perubahan biaya.";
     }
 
     private Ticket ownedTicket(User user, String ticketId) {

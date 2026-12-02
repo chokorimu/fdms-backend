@@ -65,9 +65,11 @@ public final class Dto {
     public record CompensationOptionDto(CompensationType type, String label, long amount) {}
 
     public record AlternativeDto(FlightDto flight, int shiftMinutes, boolean withinWindow,
-                                 long surcharge, String reason) {}
+                                 long priceDifference, String reason) {}
 
-    public record RecommendationDto(String action, String reason) {}
+    public record RecommendationDto(String action, String flightCode, String reason) {}
+
+    public record RescheduleResultDto(TicketDto ticket, long priceDifference, String message) {}
 
     public record TicketOptionsDto(TicketDto ticket, boolean disrupted, boolean compensationEligible,
                                    List<CompensationOptionDto> compensationOptions,
