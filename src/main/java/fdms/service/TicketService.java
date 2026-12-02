@@ -45,8 +45,8 @@ public class TicketService {
         List<AlternativeDto> alternatives = List.of();
         RecommendationDto recommendation = null;
         if (flight.isDisrupted()) {
-            alternatives = recommendations.rank(flight, findAlternatives(flight));
-            recommendation = recommendations.recommend(flight, alternatives);
+            alternatives = recommendations.rank(flight, ticket, findAlternatives(flight));
+            recommendation = recommendations.recommend(flight, ticket, alternatives);
         }
 
         List<CompensationOptionDto> compensationOptions = Arrays.stream(CompensationType.values())
@@ -70,7 +70,7 @@ public class TicketService {
         Flight target = Database.findFlight(req.flightCode())
                 .orElseThrow(() -> ApiException.notFound("Penerbangan tujuan tidak ditemukan"));
 
-        ticket.reschedule(target);
+        ticket.reschedule(target, req.acceptSurcharge());
         return TicketDto.from(ticket);
     }
 

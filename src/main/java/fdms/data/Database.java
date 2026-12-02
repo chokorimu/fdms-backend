@@ -1,6 +1,7 @@
 package fdms.data;
 
 import fdms.model.Admin;
+import fdms.model.Airline;
 import fdms.model.Flight;
 import fdms.model.Passenger;
 import fdms.model.Ticket;
@@ -36,13 +37,17 @@ public final class Database {
         USERS.put(budi.getUsername(), budi);
         USERS.put(siti.getUsername(), siti);
 
-        addFlight(new Flight("GA101", "CGK-DPS", "08:00", 180, 150));
-        addFlight(new Flight("GA105", "CGK-DPS", "12:00", 180, 90));
-        addFlight(new Flight("GA109", "CGK-DPS", "18:00", 150, 60));
-        addFlight(new Flight("JT200", "CGK-SUB", "09:00", 150, 100));
+        Flight ga101 = new Flight("GA101", Airline.GARUDA, "CGK-DPS", "08:00", 180, 150);
+        Flight ga105 = new Flight("GA105", Airline.GARUDA, "CGK-DPS", "12:00", 180, 90);
+        Flight ga109 = new Flight("GA109", Airline.GARUDA, "CGK-DPS", "18:00", 150, 60);
+        Flight qz501 = new Flight("QZ501", Airline.AIR_ASIA, "CGK-DPS", "07:00", 180, 60);
+        Flight jt200 = new Flight("JT200", Airline.LION_AIR, "CGK-SUB", "09:00", 150, 100);
+        for (Flight f : List.of(ga101, ga105, ga109, qz501, jt200)) {
+            addFlight(f);
+        }
 
-        TICKETS.add(new Ticket("T001", budi, FLIGHTS.get("GA101"), 1_200_000L));
-        TICKETS.add(new Ticket("T002", siti, FLIGHTS.get("GA101"), 1_350_000L));
+        TICKETS.add(new Ticket("T001", budi, ga101, ga101.getAirline().getFare()));
+        TICKETS.add(new Ticket("T002", siti, ga101, ga101.getAirline().getFare()));
     }
 
     public static synchronized Optional<User> findUser(String username) {

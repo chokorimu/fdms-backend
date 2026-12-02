@@ -1,15 +1,18 @@
 package fdms.service;
 
 import fdms.data.Database;
+import fdms.dto.Dto.AirlineDto;
 import fdms.dto.Dto.CreateFlightRequest;
 import fdms.dto.Dto.DisruptionResultDto;
 import fdms.dto.Dto.FlightDto;
 import fdms.dto.Dto.StatusUpdateRequest;
 import fdms.dto.Dto.UpdateFlightRequest;
 import fdms.exception.ApiException;
+import fdms.model.Airline;
 import fdms.model.Flight;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -17,6 +20,10 @@ public class FlightService {
 
     public List<FlightDto> listFlights() {
         return Database.flights().stream().map(FlightDto::from).toList();
+    }
+
+    public List<AirlineDto> listAirlines() {
+        return Arrays.stream(Airline.values()).map(AirlineDto::from).toList();
     }
 
     public FlightDto getFlight(String code) {
@@ -27,6 +34,9 @@ public class FlightService {
         if (req == null || clean(req.code()) == null) {
             throw ApiException.badRequest("code wajib diisi");
         }
+        if (req.airline() == null) {
+            throw ApiException.badRequest("airline wajib dipilih");
+        }
         if (req.capacity() == null) {
             throw ApiException.badRequest("capacity wajib diisi");
         }
@@ -35,17 +45,17 @@ public class FlightService {
             throw ApiException.conflict("Kode penerbangan " + code + " sudah ada");
         }
 
-        Flight flight = new Flight(code, clean(req.route()), clean(req.departure()), req.capacity(), 0);
+        Flight flight = new Flight(code, req.airline(), clean(req.route()), clean(req.departure()), req.capacity(), 0);
         Database.addFlight(flight);
         return FlightDto.from(flight);
     }
 
     public synchronized FlightDto updateFlight(String code, UpdateFlightRequest req) {
-        if (req == null || req.capacity() == null) {
-            throw ApiException.badRequest("capacity wajib diisi");
+        if (req == null || req.airline() == null || req.capacity() == null) {
+            throw ApiException.badRequest("airline dan capacity wajib diisi");
         }
         Flight flight = findFlight(code);
-        flight.updateDetails(clean(req.route()), clean(req.departure()), req.capacity());
+        flight.updateDetails(req.airline(), clean(req.route()), clean(req.departure()), req.capacity());
         return FlightDto.from(flight);
     }
 

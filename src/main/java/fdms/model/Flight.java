@@ -5,6 +5,7 @@ public class Flight {
     public static final int MIN_DELAY_FOR_COMPENSATION = 120;
 
     private final String code;
+    private Airline airline;
     private String route;
     private String departure;
     private int capacity;
@@ -12,16 +13,20 @@ public class Flight {
     private FlightStatus status = FlightStatus.NORMAL;
     private int delayMinutes = 0;
 
-    public Flight(String code, String route, String departure, int capacity, int seatsTaken) {
-        validate(route, departure, capacity, seatsTaken);
+    public Flight(String code, Airline airline, String route, String departure, int capacity, int seatsTaken) {
+        validate(airline, route, departure, capacity, seatsTaken);
         this.code = code;
+        this.airline = airline;
         this.route = route;
         this.departure = departure;
         this.capacity = capacity;
         this.seatsTaken = seatsTaken;
     }
 
-    private static void validate(String route, String departure, int capacity, int seatsTaken) {
+    private static void validate(Airline airline, String route, String departure, int capacity, int seatsTaken) {
+        if (airline == null) {
+            throw new IllegalArgumentException("Maskapai wajib dipilih");
+        }
         if (route == null || route.isBlank()) {
             throw new IllegalArgumentException("Rute wajib diisi");
         }
@@ -39,8 +44,9 @@ public class Flight {
         }
     }
 
-    public void updateDetails(String route, String departure, int capacity) {
-        validate(route, departure, capacity, seatsTaken);
+    public void updateDetails(Airline airline, String route, String departure, int capacity) {
+        validate(airline, route, departure, capacity, seatsTaken);
+        this.airline = airline;
         this.route = route;
         this.departure = departure;
         this.capacity = capacity;
@@ -48,6 +54,10 @@ public class Flight {
 
     public String getCode() {
         return code;
+    }
+
+    public Airline getAirline() {
+        return airline;
     }
 
     public String getRoute() {

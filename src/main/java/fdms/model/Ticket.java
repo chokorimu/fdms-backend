@@ -5,10 +5,10 @@ public class Ticket {
     private final String id;
     private final Passenger passenger;
     private Flight flight;
+    private long price;
     private Handling handling = Handling.MENUNGGU_PILIHAN;
     private CompensationType compensationType;
     private boolean escalated = false;
-    private final long price;
 
     public Ticket(String id, Passenger passenger, Flight flight, long price) {
         this.id = id;
@@ -29,6 +29,11 @@ public class Ticket {
         return flight;
     }
 
+    /** Tarif yang sudah dibayar penumpang, termasuk tambahan biaya reschedule. */
+    public long getPrice() {
+        return price;
+    }
+
     public Handling getHandling() {
         return handling;
     }
@@ -37,15 +42,17 @@ public class Ticket {
         return compensationType;
     }
 
-    public long getPrice() {
-        return price;
-    }
-
     public boolean isEscalated() {
         return escalated;
     }
 
-    public void reschedule(Flight target) {
+    /** Tambahan biaya jika tiket dipindah ke penerbangan tersebut. Nol jika tarifnya sama atau lebih murah. */
+    public long surchargeFor(Flight target) {
+        return Math.max(0, target.getAirline().getFare() - price);
+    }
+
+    /** Pindahkan tiket ke penerbangan lain pada rute yang sama. */
+    public void reschedule(Flight target, boolean acceptSurcharge) {
         ensureOpen();
         if (target == flight) {
             throw new IllegalArgumentException("Penerbangan tujuan sama dengan penerbangan saat ini");
@@ -57,9 +64,16 @@ public class Ticket {
             throw new IllegalArgumentException("Rute penerbangan tujuan berbeda");
         }
 
+        long surcharge = surchargeFor(target);
+        if (surcharge > 0 && !acceptSurcharge) {
+            throw new IllegalStateException(
+                    "Penerbangan ini memerlukan tambahan biaya dan harus dikonfirmasi");
+        }
+
         target.reserveSeat();   // gagal lebih dulu jika kursi penuh, kursi lama belum dilepas
         flight.releaseSeat();
         flight = target;
+        price += surcharge;
         handling = Handling.RESCHEDULED;
     }
 

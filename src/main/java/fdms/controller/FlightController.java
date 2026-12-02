@@ -1,5 +1,6 @@
 package fdms.controller;
 
+import fdms.dto.Dto.AirlineDto;
 import fdms.dto.Dto.FlightDto;
 import fdms.model.Permission;
 import fdms.service.AuthService;
@@ -28,6 +29,12 @@ public class FlightController {
     public List<FlightDto> list(@RequestHeader(value = "Authorization", required = false) String authorization) {
         auth.requirePermission(authorization, Permission.VIEW_FLIGHTS);
         return flights.listFlights();
+    }
+
+    @GetMapping("/airlines")
+    public List<AirlineDto> airlines(@RequestHeader(value = "Authorization", required = false) String authorization) {
+        auth.requirePermission(authorization, Permission.VIEW_FLIGHTS);
+        return flights.listAirlines();
     }
 
     @GetMapping("/{code}")

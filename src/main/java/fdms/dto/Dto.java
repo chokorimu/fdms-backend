@@ -1,5 +1,6 @@
 package fdms.dto;
 
+import fdms.model.Airline;
 import fdms.model.CompensationType;
 import fdms.model.Flight;
 import fdms.model.FlightStatus;
@@ -19,11 +20,11 @@ public final class Dto {
 
     public record StatusUpdateRequest(FlightStatus status, Integer delayMinutes) {}
 
-    public record CreateFlightRequest(String code, String route, String departure, Integer capacity) {}
+    public record CreateFlightRequest(String code, Airline airline, String route, String departure, Integer capacity) {}
 
-    public record UpdateFlightRequest(String route, String departure, Integer capacity) {}
+    public record UpdateFlightRequest(Airline airline, String route, String departure, Integer capacity) {}
 
-    public record RescheduleRequest(String flightCode) {}
+    public record RescheduleRequest(String flightCode, boolean acceptSurcharge) {}
 
     public record CompensationRequest(CompensationType type) {}
 
@@ -35,10 +36,18 @@ public final class Dto {
         }
     }
 
-    public record FlightDto(String code, String route, String departure, int capacity,
-                            int seatsTaken, int seatsLeft, FlightStatus status, int delayMinutes) {
+    public record AirlineDto(String code, String label, long fare) {
+        public static AirlineDto from(Airline a) {
+            return new AirlineDto(a.name(), a.getLabel(), a.getFare());
+        }
+    }
+
+    public record FlightDto(String code, String airline, String airlineLabel, long fare,
+                            String route, String departure, int capacity, int seatsTaken,
+                            int seatsLeft, FlightStatus status, int delayMinutes) {
         public static FlightDto from(Flight f) {
-            return new FlightDto(f.getCode(), f.getRoute(), f.getDeparture(), f.getCapacity(),
+            return new FlightDto(f.getCode(), f.getAirline().name(), f.getAirline().getLabel(),
+                    f.getAirline().getFare(), f.getRoute(), f.getDeparture(), f.getCapacity(),
                     f.getSeatsTaken(), f.getSeatsLeft(), f.getStatus(), f.getDelayMinutes());
         }
     }
@@ -55,7 +64,8 @@ public final class Dto {
 
     public record CompensationOptionDto(CompensationType type, String label, long amount) {}
 
-    public record AlternativeDto(FlightDto flight, int shiftMinutes, boolean withinWindow, String reason) {}
+    public record AlternativeDto(FlightDto flight, int shiftMinutes, boolean withinWindow,
+                                 long surcharge, String reason) {}
 
     public record RecommendationDto(String action, String reason) {}
 
